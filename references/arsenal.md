@@ -74,7 +74,7 @@ you sample their weaker second agent. See `simulation.md`.
 **Discussion and solution mining.** `list_forum_topics`, `get_forum_topic`, `list_topic_messages`,
 `list_competition_topics` pull writeups and frontier chatter programmatically instead of by hand.
 `search_notebooks` / `get_notebook_info` / `list_notebook_files` support the four-check notebook
-screen (learned-playbook rule 3) before spending an accelerator hour.
+screen (measured-lessons rule 3) before spending an accelerator hour.
 
 **Hackathon/judged fronts.** `get_hackathon_overview`, `list_hackathon_tracks`,
 `list_hackathon_write_ups`, `download_hackathon_write_ups`, `get_writeup*` retrieve the rubric and

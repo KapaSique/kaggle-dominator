@@ -18,6 +18,7 @@ signal is noisy in specific, mechanical ways that have cost this account real ra
 - [Economic / market simulations](#economic--market-simulations)
 - [Simple-and-reliable > clever-and-fragile](#simple-and-reliable--clever-and-fragile)
 - [Submissions — early convergence, then a deliberate endgame lottery](#submissions--early-convergence-then-a-deliberate-endgame-lottery)
+- [Reading live ratings and running the endgame](#reading-live-ratings-and-running-the-endgame)
 - [Defending your own replays](#defending-your-own-replays)
 
 ---
@@ -160,7 +161,7 @@ actions**, and a repeated action schedule can be distilled into an agent.
 4. **Deduplicate sources by hash.** *Two public notebooks presented as independent
    confirmations had the same SHA-256 anchor — they were one strategy, not two.*
 5. Graft the distilled tape as the new base, keeping your own measured wrappers on top
-   (see rule 2 of the learned playbook).
+   (see rule 2 of `measured-lessons.md`).
 
 **Loss audit.** Where replays of your own losses exist, dissect them for systematic
 mistakes rather than tuning blindly. Public leaders run explicit "live-loss audits" and
@@ -264,6 +265,28 @@ evicts a stronger one. Filling the slots with clones or near-clones of your best
 nothing of value and buys extra lottery tickets on a noisy ladder. The rule is therefore:
 never let a weak candidate occupy a slot, and never leave a slot empty at the deadline.
 This only widens the lottery around an already-competitive agent — it cannot rescue a weak one.
+
+## Reading live ratings and running the endgame
+
+**Compare live agents by performance rating, not by the displayed number.** Pull each
+submission's episodes (`EpisodeService/ListEpisodes`, public), drop the first ~30 games, and
+compute `perf = mean(opponent rating) + 400·log10(p / (1−p))` over a matched window with p
+clamped away from 0/1. Measured: two agents displayed 1924 vs 2122 at the same game count but
+performed ≈2123 vs ≈2062 — the displayed gap was opponent strength (measured-lessons 16).
+
+**Re-measure on a cadence; ladders decay.** A pair that peaked near 2620 sat at 1297/1241
+fifteen days later because the field moved (measured-lessons 14). An unwatched ladder agent is
+a write-off, not a holding.
+
+**Endgame protocol (measured: team rank 3116 → final 895/10148, bronze, in ~40 hours).**
+1. Behavioural fixture from a live episode → the arena engine is provably Kaggle's.
+2. Round-robin of every public agent on Kaggle CPU kernels (5 concurrent sessions) → find
+   the behavioural families and the strongest public base.
+3. Waves of ONE-constant sweeps on that base, ranked by Bradley-Terry over 16-32 fresh seeds,
+   both seats; close a knob after one inert wave; follow a monotone knob to its plateau.
+4. Robustness against the full public pool (e.g. 278-10 vs 36 agents, no lost match-up).
+5. Submit the robust pair for the submission cutoff; choose between finalists by BT on fresh
+   seeds plus their live losses, never by displayed rating alone.
 
 ## Defending your own replays
 

@@ -22,10 +22,10 @@ protocol before opening a new front, and re-run it when a campaign ends.
 **A competition awards medals only if `awards_points` is true.** Check this before anything
 else — before the data, before the metric, before the public notebooks.
 
-*Measured on this account: `playground-series-s6e5` finished **103/3023 = top 3.41%** and
-`stellar-class-s6e6` finished **206/2817 = top 7.31%**. Both are the best percentile results
-on the account. Both are Playground, both have `awards_points=false`, and both earned
-**nothing** — the account holds zero medals despite top-3.41% execution.*
+*Measured on this account: `playground-series-s6e5` (final private **250/3022**, public 103)
+and `playground-series-s6e6` (final private **157/2816**) are among the account's cleanest
+executions. Both are Playground with `awards_points=false`, and both earned **nothing**. The
+first medal arrived only on a medal-bearing front (Kaggriculture bronze, 895/10148).*
 
 Categories that award medals: `Featured`, `Research`, `Recruitment`, `Masters`.
 Categories that do not: `Playground`, `Getting Started`, `Community`, `Analytics`, and most
@@ -82,7 +82,7 @@ small `days_left` as an adoption sprint at best, never as a build.
 
 **Exception worth checking:** a stale-looking front where the leaderboard shows a *plateau*
 (many teams on one score) is a shared-public-package front — there, late adoption plus one
-carried delta is still a real lever. See `learned-playbook.md` rules 1-2.
+carried delta is still a real lever. See `measured-lessons.md` rules 1-2.
 
 ## Can you still enter
 
@@ -101,7 +101,7 @@ Score each candidate against your actual envelope, not an idealized one:
   usually off. Read `code-and-hackathon.md` before committing.
 - `max_daily_submissions` — the information channel width. A front with 1/day (e.g. ARC)
   gives you a tiny number of real measurements for the whole campaign; a front with 5/day
-  supports parallel lineage testing (learned-playbook rule 5).
+  supports parallel lineage testing (measured-lessons rule 5).
 - **Accelerator demand.** If all heavy compute must run on Kaggle kernels, a 3D-video or
   large-DL front consumes the entire weekly quota for one lineage. An agent/simulation front
   usually needs **no accelerator at all**, which makes it the cheapest medal-eligible format
@@ -112,44 +112,15 @@ Score each candidate against your actual envelope, not an idealized one:
 ## The scan — one command
 
 ```bash
-python3 - <<'EOF'
-import os, datetime
-os.environ.setdefault("KAGGLE_USERNAME", "<your-username>")
-from kaggle.api.kaggle_api_extended import KaggleApi
-api = KaggleApi(); api.authenticate()
-now = datetime.datetime.now(datetime.timezone.utc)
-def tz(d):
-    return None if d is None else (d.replace(tzinfo=datetime.timezone.utc) if d.tzinfo is None else d)
-def gold(t):
-    if not t: return "?"
-    if t < 100:  return f"top {max(1, round(t*0.10))}"
-    if t < 250:  return "top 10"
-    return f"top {10 + int(0.002*t)}"
-rows = []
-for cat in ["featured", "research", "recruitment", "masters"]:   # medal-bearing only
-    for page in (1, 2, 3):
-        r = api.competitions_list(category=cat, sort_by="latestDeadline", page=page)
-        cs = r.competitions if hasattr(r, "competitions") else r
-        if not cs: break
-        for c in cs:
-            d = tz(c.deadline)
-            if d is None or d < now: continue
-            ne = tz(c.new_entrant_deadline); ed = tz(c.enabled_date)
-            rows.append((
-                (d-now).days, d.strftime("%Y-%m-%d"), (now-ed).days if ed else None,
-                c.team_count, gold(c.team_count), bool(c.awards_points),
-                (ne is None or ne > now), bool(c.is_kernels_submissions_only),
-                c.max_daily_submissions, c.ref.split("/")[-1], c.reward))
-seen = set()
-print(f"{'left':>5} {'deadline':<11} {'age':>4} {'teams':>6} {'gold':<9} {'M':<2} {'open':<5} {'K':<2} {'d/day':>5}  slug | reward")
-for r in sorted(set(rows)):
-    if r[9] in seen: continue
-    seen.add(r[9])
-    print(f"{r[0]:>5} {r[1]:<11} {str(r[2]):>4} {str(r[3]):>6} {r[4]:<9} "
-          f"{'Y' if r[5] else '-':<2} {'Y' if r[6] else 'NO':<5} {'Y' if r[7] else '-':<2} "
-          f"{str(r[8]):>5}  {r[9]} | {r[10]}")
-EOF
+bash scripts/kpy scripts/scan_fronts.py            # open, medal-awarding competitions
+bash scripts/kpy scripts/scan_fronts.py --all      # include non-medal ones (M = -)
+bash scripts/kpy scripts/front_card.py <slug>      # one candidate, all live facts
 ```
+
+`scan_fronts.py` prints days left, age, teams, medal cutoff ranks at today's team count,
+`awards_points`, whether new entrants are still allowed, notebook-only, and the daily limit.
+`front_card.py` adds the scores AT the cutoff ranks, plateau size at each cutoff, metric
+direction inferred from the leaderboard order, submissions remaining today, and your rank.
 
 Via MCP, `get_competition` returns the same fields for one slug in a single call
 (`awards_points`, `new_entrant_deadline`, `enabled_date`, `max_daily_submissions`,

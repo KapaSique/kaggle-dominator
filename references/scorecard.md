@@ -6,27 +6,36 @@ This is the account's REAL practice history — every competition actually worke
 
 ---
 
-## Best results on the account (percentile is the honest yardstick)
+## Final results on the account (private rank = API `user_rank`, pulled 2026-12-02)
 
-| Competition | Type | Best REAL result | Decisive lever |
-|---|---|---|---|
-| playground-series-s6e5 | Tabular | **103/3023 = top 3.41%** (best % on account) | reproduce best public single + OOF diversity |
-| stellar-class-s6e6 | Tabular | **206/2817 = top 7.31%** (0.97244) | reproduce fresh ridge-flip public single (+195 places, one I/O move) |
-| pokemon-tcg-ai-battle | Sim ladder | **1790/6810 = top 26.3%** (2026-08-19; the 1062.2 peak was a small-sample artefact that settled to 674-770) | reproduce public agent beat own hand-build by +289 — but two later self-built uploads **displaced** it and cost the rank |
-| neurogolf-2026 | Code comp | BEST 7129.07 LB (reproduce chain +606 dominant) | reproduce newest AUDITED public base, overlay own true-rule wins |
-| jed-agent-security | Red-team code | 51.75 public (~290/1288); dense candidate ~58 ready | reproduce pilkwang dense; BUT public ceiling < private prize |
-| rsna-knee-abnormality-detection | DL code comp, shared public weights | **0.920 public, 105/1918 = top 5.5% — MEDAL-ELIGIBLE, best such on the account** | adopt the freshest public frontier, then re-apply one own measured delta on top of each new base |
+Percentile alone is not the yardstick: only `awards_points=true` competitions can medal, and
+only the FINAL private rank counts. The downloadable leaderboard is the public board — two
+Playground results below were reported from it for months (see `platform-quirks.md`).
 
-**Pattern:** the top percentiles (3.41%, 7.31%) are TABULAR Playground, won almost entirely by reproduce-best-public + a little OOF diversity — the highest-ROI front for a solo autonomous practitioner. Simulation/red-team gave lower percentiles and hit ceilings (see below).
+| Competition | Type | Medals? | Final private rank | What decided it |
+|---|---|---|---|---|
+| kaggriculture | Sim ladder (economic) | yes | **895/10148 = top 8.8% — BRONZE** | 40-hour endgame protocol on the strongest public agent (measured-lessons 15) after two weeks unattended had sunk the team to 3116 |
+| playground-series-s6e6 | Tabular | no (Playground) | 157/2816 = 5.6% (public 206) | fresh ridge-flip public single, verbatim |
+| playground-series-s6e7 | Tabular | no (Playground) | 205/3355 = 6.1% | — |
+| playground-series-s6e5 | Tabular | no (Playground) | 250/3022 = 8.3% (public 103 = 3.41%, long misreported as final) | best public single + OOF diversity |
+| neural-debris-removal | CV unlearning | no | 90/567 = 15.9% | blind validation; dead proxy (Spearman 0) |
+| neurogolf-2026 | Code comp | yes | 945/2963 = 31.9% | reproduce chain (+606); cross-dump merge lost on hidden eval |
+| pokemon-tcg-ai-battle | Sim ladder | yes | 2148/6807 = 31.6% | two weak uploads displaced the reproduced agent |
+| ai-agent-security (JED) | Red-team code | yes | 1595/4186 = 38.1% | worked the wrong board; high-N runs timed out |
+| rsna-knee-abnormality-detection | DL, shared public weights | yes | 3432/6299 = 54.5% (was public 251/2433 on 08-27) | abandoned for 57 days while the plateau rose 0.936 → 0.958 |
+| orbit-wars | Sim ladder | yes | 2748/4729 = 58.1% | imitation capped at the teacher; no search above it |
 
-**Read percentile together with medal eligibility.** The 3.41% and 7.31% rows are Playground (`awards_points=false`) and earned NOTHING. RSNA's top-5.5% is worth more than both because the competition awards medals. Check `awards_points` before ranking fronts by percentile — this scorecard's own yardstick is misleading without it.
+**Pattern.** The one medal came from the front where attention was concentrated through the
+endgame with a measured protocol. Every other medal-eligible front ended mid-pack — most of
+them after attention split across fronts or moved on before the deadline. Tabular Playground
+is where execution was cleanest, and it awards nothing.
 
 ---
 
 ## By type — the transferable verdict
 
 ### Tabular / Playground — HIGHEST ROI, reproduce-best rules
-- **s6e5 (top 3.41%) + s6e6 (top 7.31%)**: both carried by reproducing the strongest *public single* (not a hand-built model), plus modest OOF diversity. s6e6's +195-place jump was ONE move: pull the freshest "ridge-flip + probability-consensus" notebook output and submit it verbatim.
+- **s6e5 (final 250/3022 = 8.3%) + s6e6 (final 157/2816 = 5.6%)**: both carried by reproducing the strongest *public single* (not a hand-built model), plus modest OOF diversity. s6e6's +195-place jump was ONE move: pull the freshest "ridge-flip + probability-consensus" notebook output and submit it verbatim.
 - **Probe the metric before modeling.** s6e6: sample-submission score 0.33333 = 1/3 → metric is `balanced_accuracy`, not accuracy → `class_weight="balanced"` is mandatory. One probe saved days of optimizing the wrong loss.
 - **TabPFN is NOT always additive.** s6e6: TabPFN net-HURT the ensemble vs the ridge-flip anchor — measure it in, don't assume. (Contrast: on smaller/cleaner data it is often the strongest single — pool-test, never faith.)
 - **A finished front decays.** s6e6 anchor was top-5.1% on 06-17, rank 257 by 06-27 (field grew + a new public method-class appeared). Re-study the field near the deadline; don't coast on a 10-day-old anchor.
@@ -92,7 +101,7 @@ This is the account's REAL practice history — every competition actually worke
 
 ---
 
-## The five self-inflicted losses to never repeat (measured across fronts)
+## Self-inflicted losses to never repeat (measured across fronts)
 
 1. **Over-engineering past the peak** — cost score in 6 of 8 audited comps (orbit, maze, freuid, s6e6-TabPFN, neurogolf cross-dump, JED-private). A simple working base + STOP beats a clever layer that degrades the metric.
 2. **Trusting a proxy that lied** — local arena (sim), pseudo-clean surrogate (debris, Spearman 0), GGUF eval-compliance (JED, 16-42% vs 100%). Calibrate the proxy against real points or don't ship on it.
@@ -103,3 +112,5 @@ This is the account's REAL practice history — every competition actually worke
 7. **Trusting a name, a vote count, or a log line instead of the recorded number** — a bundle that looked like a +0.0076 blend partner carried `promotion_gate_passed: false` and 0.698 in its own receipt; a kernel log printed an alpha the code no longer used; Kaggle's file listing claimed 871 bytes for an 89 MB file. Open the receipt, read the constant in the code, verify size by downloading.
 8. **Submitting to a ladder without asking what it displaces** — two self-built agents (708.7, 706.4) evicted a stronger reproduced lineage and left us at 1790/6810 with gold at top 23. On rating ladders a submission is a REPLACEMENT, not an addition.
 9. **Opening a campaign without checking `awards_points`** — top 3.41% and top 7.31% finishes earned zero because both were Playground. Percentile is only progress when the competition awards medals; check the flag before the data.
+10. **Leaving a front without a cadence** — RSNA went from public 251/2433 (eight ranks from bronze) to final 3432/6299 after 57 days without a submission; Kaggriculture agents decayed 2620 → 1297 in 15 unattended days. Demoting a front either carries a re-adoption cadence or is recorded as abandoning the position.
+11. **Reporting the public rank as the result** — "top 3.41%" was the public board; the final private rank was 250/3022 (8.3%). Final results come from `user_rank` after close, never from the downloaded leaderboard CSV.

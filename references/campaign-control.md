@@ -63,6 +63,21 @@ State transitions must record timestamp and reason. A user directive to put all
 resources on one competition means exactly one `ACTIVE` campaign; demote the rest
 to `MONITOR_ONLY` unless the user explicitly asks to stop monitoring too.
 
+**Demotion has a price; state it.** A position held against a moving field decays
+while nobody works it (measured-lessons rule 14: RSNA public 251/2433 → final
+3432/6299 after 57 idle days; a ladder pair 2620 → 1297 in 15 idle days). Every
+demotion to `MONITOR_ONLY` therefore records one of:
+
+- a **cadence** with a cost cap — e.g. "one frontier adoption per week, ≤1 kernel
+  run, ≤2 submissions" on a shared-package front, or "re-measure ladder performance
+  every 3 days, swap only on a fixture-pinned arena win"; or
+- an explicit **write-off** — "position abandoned; expected final rank ≈ field
+  median" — confirmed with the user when the front was medal-reachable.
+
+A cadence run is a scoped exception to the no-kernel rule of `MONITOR_ONLY`: it may
+reproduce a public frontier with the carried delta and spend the capped
+submissions, nothing else. Put the next cadence date in `resume_trigger`.
+
 ## Allocation algorithm
 
 For each open front, estimate:

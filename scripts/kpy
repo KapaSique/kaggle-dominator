@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Run a Python script with an interpreter that has the `kaggle` package.
+# Usage: bash scripts/kpy scripts/front_card.py <slug>
+# Override with KAGGLE_PY=/path/to/python.
+set -euo pipefail
+
+has_kaggle() {
+  "$1" -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('kaggle') is None)" 2>/dev/null
+}
+
+if [ -n "${KAGGLE_PY:-}" ] && has_kaggle "$KAGGLE_PY"; then
+  exec "$KAGGLE_PY" "$@"
+fi
+
+# Prefer the interpreter behind the `kaggle` CLI (uv/pipx): it is the version you upgrade.
+# A stray system python3 can carry an older package without the newer API calls.
+if k="$(command -v kaggle 2>/dev/null)"; then
+  real="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$k")"
+  py="$(dirname "$real")/python"
+  if [ -x "$py" ] && has_kaggle "$py"; then
+    exec "$py" "$@"
+  fi
+fi
+
+if has_kaggle python3; then
+  exec python3 "$@"
+fi
+
+echo "kpy: no Python with the kaggle package found. Install it (uv tool install kaggle --with six) or set KAGGLE_PY." >&2
+exit 2

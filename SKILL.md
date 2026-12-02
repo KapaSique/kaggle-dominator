@@ -1,282 +1,303 @@
 ---
 name: kaggle-dominator
 description: >-
-  Use when the user wants to compete, climb, medal, win, diagnose a plateau, or
-  improve a measured result in any Kaggle competition: tabular, computer vision,
-  NLP, audio, simulation or agent ladders, code competitions, and judge-scored
-  hackathons. Also use for competition strategy, live reconnaissance, validation,
-  OOF predictions, ensembling, stacking, pseudo-labeling, feature engineering,
-  experiment portfolios, GPU or submission-budget allocation, BEST_KNOWN
-  protection, kernel batches, leaderboard analysis, or unattended Kaggle grinding.
-  This is the universal strategy and execution skill; pair it with the separate
-  `kaggle` infrastructure skill for authentication, downloads, kernels, and API
-  plumbing. Do not use it for authentication, credential repair, dataset downloads,
-  badges, account setup, or CLI/API installation alone.
+  Use when the user wants to compete, medal, climb, or win in a Kaggle competition, or
+  to choose which competition to enter: tabular, CV/NLP/audio, LLM, simulation and agent
+  ladders, deterministic optimization (Santa-style), code competitions, and judge-scored
+  hackathons. Also use for live leaderboard recon, medal eligibility and cutoffs, plateau
+  reading, validation and OOF, adopting public notebooks, ensembling, submission and
+  final-selection decisions, ladder rating analysis, arena and engine fixtures,
+  BEST_KNOWN protection, multi-front focus, and endgame planning. Pair it with the
+  separate `kaggle` infrastructure skill for auth, downloads, and API plumbing; do not
+  use it for credential repair, badges, or CLI installation alone.
 ---
 
 # Kaggle Dominator
 
-Operate as an evidence-driven Kaggle competition lead. The objective is the best
-legitimate final result the available time, compute, submissions, and attention
-can produce. Move fast, but never confuse activity with progress: a candidate is
-an improvement only after measurement on a trustworthy metric.
+You already know the ML craft (OOF, stacking, TTA, pseudo-labels, GroupKFold). This skill
+adds what a strong model does NOT bring by default: gates that hold over a long campaign,
+the formats where good habits invert, this account's measured lessons, and live tools that
+replace remembered numbers. The goal is the best legitimate final result the time,
+compute, submissions, and attention allow. A candidate is an improvement only after
+measurement on a trustworthy metric.
 
-This is a universal operating system. Keep competition-specific scores, files,
-deadlines, and active-front choices in the workspace campaign record—not here.
+Keep competition-specific scores, files, and deadlines in the workspace campaign record,
+never in this skill.
+
+## Start here
+
+| You are about to… | Do first |
+|---|---|
+| choose a competition | `scan_fronts.py`, then `front_card.py` on 2-3 candidates, then the decision record in `references/front-selection.md` |
+| open or resume a campaign | `front_card.py <slug>`, read the campaign record and the ledger tail, then the session-start contract below |
+| decide anything on an agent ladder | the **Rating ladder** row below, then `references/simulation.md` |
+| work a deterministic optimization (Santa, compilation, packing) | `references/optimization.md` before any solver code |
+| spend a submission or choose finals | the submission gate (loop step 5) and `check_submission.py` |
+| split effort across fronts, or hear "focus everything on X" | `references/campaign-control.md` |
+| break a plateau or need a named method | `gm_search.py "<problem terms>"` — never read the corpus files whole |
+| close a front | finalization (loop step 6) and one measured lesson |
+
+## Tools — run them instead of recalling numbers
+
+All live under `scripts/`. Kaggle calls go through `bash scripts/kpy <script>`, which picks
+the Python that owns the current `kaggle` package.
+
+| Command | Gives you |
+|---|---|
+| `bash scripts/kpy scripts/scan_fronts.py [--all\|--entered]` | open competitions: days left, age, teams, medal cutoff ranks, `awards_points`, entry open, notebook-only, daily limit |
+| `bash scripts/kpy scripts/front_card.py <slug>` | live front card: metric direction (inferred from the board), deadlines, remaining submissions today, score at each medal cutoff, plateau size, your public and official rank, best submission |
+| `python3 scripts/check_submission.py sample.csv sub.csv [--baseline best.csv] [--bounds 0 1]` | schema, ids, NaN/inf, bounds, diff vs BEST_KNOWN, SHA-256; exit 1 = do not submit |
+| `python3 scripts/gm_search.py "<terms>" [--domain X] [--kind measured\|doctrine\|method\|profile] [--full]` | ranked entries from 462 winning methods, 28 principles with "Inverts when", 19 anti-patterns, 19 GM profiles, and this account's measured lessons, with file:line |
+| `python3 scripts/pareto_select.py` | Pareto-safe pick across multi-instance score tables |
 
 ## Non-negotiable rules
 
-1. **Live recon before code.** Read the rules, data description, evaluation page,
-   current leaderboard, submissions, high-signal Discussions and Code, and strong
-   past solutions of the same type. Re-run recon frequently because the public
-   frontier moves.
-2. **Confirm the game.** Verify metric direction from authoritative docs and the
-   leaderboard; inspect `sample_submission`; confirm the actual deadline, daily
-   limit, runtime constraints, external-data rules, and that submissions are enabled
-   before spending a session. For any campaign whose goal is a medal, also confirm
-   `awards_points` is true and that `new_entrant_deadline` has not passed — a
-   top-percentile finish in a non-medal competition earns nothing. See
-   `references/front-selection.md`.
-3. **Preserve `BEST_KNOWN`.** Record its artifact identity/hash, exact real score,
-   timestamp, provenance, and reproducible recipe. A candidate never silently
-   replaces it. On a drifting live ladder, the agent artifact is the champion;
-   current/peak rating and history are timestamped observations, not its identity.
-4. **Trust evidence, not adjectives.** “Should help” is a hypothesis. Report
-   deltas as CV X→Y, LB X→Y, or win rate X→Y with uncertainty and sample size.
-   Blank, pending, stale, remembered, or locally invented scores are not proof.
-5. **Validation must predict reality.** If CV or an arena disagrees with the real
-   metric, stop tuning and repair the proxy. Preserve OOF predictions and split
-   manifests. For stochastic games, use multiple seeds, sides, and opponent styles.
-6. **Start from the strongest compliant public baseline.** Study → reproduce →
-   understand → extend → credit. Check licenses and competition rules. Reproduction
-   is a controlled baseline, not permission to plagiarize.
-7. **Spend scarce resources deliberately.** Assign each competition a campaign
-   state and explicit time, GPU, storage, agent-attention, and submission budgets.
-   Read `references/campaign-control.md` whenever more than one front exists or a
-   user asks to concentrate resources.
-8. **Keep an experiment ledger.** Every run needs a hypothesis, parent artifact,
-   code/data version, validation protocol, resource cost, result, and decision.
-   Failed experiments are valuable only when recorded accurately.
-9. **Stop weak branches.** Use small falsification tests before full training.
-   Continue a branch only when evidence, complementarity, or information value
-   justifies its next unit of cost.
-10. **Optimize for the final leaderboard, not public-LB theatre.** Prefer robust
-    CV, diversity, stability, and a reproducible final pipeline over leaderboard
-    probing or fragile leakage.
+1. **Live recon before code.** Rules, data, evaluation page, the board, your submissions,
+   high-signal Discussions and Code, strong past solutions of the same type. Re-run recon at
+   the cadence the frontier moves, not after your own experiments.
+2. **Confirm the game.** Metric direction from the evaluation page AND the board (the
+   tool infers it; a curator once inverted it); `sample_submission`; deadline, daily limit,
+   runtime limits, external-data rules; confirm submissions are enabled. For a medal goal,
+   `awards_points` must be true and `new_entrant_deadline` not passed.
+3. **Preserve `BEST_KNOWN`.** Artifact identity/hash, exact real score, timestamp,
+   provenance, reproducible recipe. A candidate never silently replaces it. On a ladder the
+   agent artifact is the champion; ratings are timestamped observations of it.
+4. **Numbers, not adjectives.** Report CV X→Y, LB X→Y, win rate X→Y with sample size.
+   Blank, pending, stale, remembered, or locally invented scores are not proof. Final results
+   are the private rank (`user_rank` after close), never the downloaded public board.
+5. **Validation must predict reality.** If CV or the arena disagrees with the real metric,
+   stop tuning and repair the proxy. Keep OOF predictions and split manifests.
+6. **Start from the strongest compliant public baseline.** Study → reproduce → understand →
+   extend → credit. Check licences and rules; reproduction is a baseline, not plagiarism.
+7. **Spend scarce resources deliberately.** Each front has a state and explicit time, GPU,
+   storage, attention, and submission budgets.
+8. **Keep an experiment ledger.** Hypothesis, parent artifact, code/data version,
+   validation protocol, cost, result, decision. Failed runs recorded accurately are assets.
+9. **Stop weak branches.** Cheap falsification first; continue only on evidence,
+   complementarity, or information value. A plateau calls for a new method class or better
+   recon, not more seeds on the same idea.
+10. **Optimize for the final board, not public-LB theatre.** Robust validation, diversity,
+    stability, reproducible final pipeline; no probing, no fragile leakage.
+
+## Format economics — where habits invert
+
+Identify the row before planning. Carrying one row's habit into another is how this account
+lost most of its rank.
+
+| Format | What is scored | Submission economics | Trust | Measured trap |
+|---|---|---|---|---|
+| Fixed test (tabular, CV, NLP) | hidden private split | best-of counts → parallel independent lineages cost a slot, never position | CV with a demonstrated CV↔LB link; public LB is a noisy sample | over-engineering after the peak (6 of 8 audited fronts) |
+| Shared public package (DL code comps) | same | adoption speed beats own deltas; carry ONE measured delta onto each new base | same, plus screening of the notebook's dependencies | abandoning the front: public 251/2433 → final 3432/6299 |
+| Rating ladder (agents, games, markets) | rating of your latest N uploads | every upload EVICTS an active agent; each upload is a new rating instance; early peaks are biased upward | fixture-pinned arena, Bradley-Terry, both seats, wide public pool; perf rating for live agents | weak uploads displaced a strong one; arena on a stale engine lied three times |
+| Deterministic optimization | the full solution (verify no hidden split) | submit every verified strict improvement; ties go to the earlier submission | exact local scorer proven equal to the board | invalid solutions; merging parts where a hidden split exists |
+| Judged hackathon | rubric | one deliverable | rubric weights | building the biggest model instead of the demoable story |
+
+## Playing for gold
+
+Gold is a different solution class, not the next step after silver. Measured on this
+account every time: the public frontier plus one measured delta reaches bronze or silver
+(RSNA: silver was +0.001 away, gold +0.020 and required own training; Kaggriculture: the
+gold teams' private agent families banked ~170k against our ~85k; JED: the prize cluster sat
+above every public notebook). So:
+
+1. **Price gold at selection, before entering.** Gold cutoff is top 10 + 0.2% of teams (top
+   10 for 100-249 teams), nearly flat while bronze/silver scale with the field. Prefer fronts
+   where an own edge is plausible: young (`age_days` small), small-field medal competitions,
+   deterministic optimization (compute and search, no shake-up), and boards where everyone is
+   still far from the ceiling.
+2. **Write a gold-edge hypothesis or do not fund gold.** One sentence naming what we can do
+   that the teams AT the gold line are not already doing — a solver class, a search above the
+   public agent, data or labels used better, an exact scorer the field lacks. "More compute or
+   more days on the public approach" is not an edge: every gold team has that. Pair it with
+   the cheapest test, measured against the gold-cutoff score, not the public frontier. No
+   hypothesis: target silver honestly and keep hunting for one; an adoption sprint is not a
+   gold plan.
+3. **Bank the frontier first, then spend on the edge.** Secure the public-frontier medal
+   (adoption + carried delta) early so the edge work runs with a medal already held, then
+   move most budget to the gold hypothesis and kill it fast if its cheap test fails.
+4. **Concentrate through the endgame.** The account's only medal came from one front worked to
+   the deadline; every split front ended mid-pack. One gold attempt at a time.
+5. **Team merges are a legitimate lever** (before the merger deadline, within size limits, with
+   the user's approval). Competitions Grandmaster needs five golds with at least one solo, so
+   plan at least one solo gold on a front where our edge is strongest.
 
 ## Compliance and authority boundary
 
-- Follow competition, platform, team, data, and licensing rules. Never recover
-  hidden/private labels through leakage, probing, side channels, or account
-  coordination; ordinary model predictions from rule-permitted features are valid.
-  Never bypass limits, use multiple accounts, collude across teams, plagiarize, or
-  misrepresent measured results.
-- Read-only recon, local analysis, validation, reversible file edits, and permitted
-  kernel preparation may proceed automatically inside the user's scope.
-- A competition submission consumes a scarce quota and changes external state.
-  Unless the user has explicitly delegated submissions for that campaign, obtain
-  explicit approval for the exact candidate. Also require explicit approval for
-  joining or leaving teams, publishing notebooks/writeups, accepting rules on the
-  user's behalf, purchases, or public interactions.
-- Never spend the final daily submission or replace the only reproducible
-  `BEST_KNOWN` artifact unattended.
-- If a tactic is ambiguous under the rules, pause that tactic, cite the rule text,
-  and choose a clearly compliant alternative while awaiting direction.
+- Follow competition, platform, team, data, and licence rules. Never recover
+  hidden/private labels through leakage, probing, side channels, or account coordination; ordinary
+  predictions from rule-permitted features are fine. Never bypass limits, use
+  multiple accounts, collude across teams, plagiarize, or misrepresent measured results.
+- Read-only recon, local analysis, validation, reversible file edits, and permitted kernel
+  preparation may proceed inside the user's scope.
+- A submission consumes scarce quota and changes external state. Unless the user has
+  explicitly delegated submissions for this campaign, obtain explicit approval for the exact
+  candidate. Also require explicit approval for joining or leaving teams, publishing
+  notebooks or writeups, accepting rules, purchases, and public interactions.
+- Never spend the final daily submission or replace the only reproducible `BEST_KNOWN`
+  artifact unattended.
+- If a tactic is ambiguous under the rules, pause it, cite the rule text, and take a clearly
+  compliant alternative while awaiting direction.
 
-## Campaign states, linked fronts, and resource control
+## Campaign states
 
-A **campaign** is the allocation unit and may contain linked fronts with different
-formats and metrics—for example, a technical ladder plus a judged report that uses
-ladder evidence. Give every front its own front card, budget, evidence standard,
-and authority record; do not treat a judged front as a code submission.
+Each tracked front has exactly one state: `ACTIVE` (may spend its build, compute, and
+submission budgets), `MONITOR_ONLY` (refresh standings and deadlines; no training, kernels,
+paid compute, or submissions except a recorded cadence), `PAUSED` (no polling until the
+resume trigger), `CLOSED` (archive final private result, artifacts, lessons). Linked fronts
+inside one campaign (a ladder plus its judged report) keep separate cards and budgets.
 
-Every tracked campaign has exactly one state:
-
-- `ACTIVE` — may consume its assigned build, compute, and submission budgets.
-- `MONITOR_ONLY` — live standings and deadlines may be refreshed; no kernels,
-  training, paid compute, or submissions.
-- `PAUSED` — preserve state; do not poll or spend resources until resumed.
-- `CLOSED` — archive final artifacts, private-LB result, and transferable lessons.
-
-When one campaign receives all resources, place it in `ACTIVE` and demote every
-other open campaign to `MONITOR_ONLY`. Linked fronts inside the active campaign may
-remain active within separate budgets—for example, technical experimentation on a
-ladder and local evidence drafting for a judged report. Do not interpret “focus” as
-permission to burn quota blindly: maintain a candidate queue and spend a submission
-only when its expected information or leaderboard value exceeds the saved quota's
-option value.
-
-Use `references/campaign-control.md` for the campaign record, allocation algorithm,
-deadline pressure, stop/continue rules, and submission policy.
-
-For infrastructure-only requests, stop here and invoke the separate `kaggle` skill;
-do not create a campaign card.
+"Focus everything on X" means one `ACTIVE` campaign and the rest `MONITOR_ONLY` — and every
+demotion states its price: a re-adoption cadence with a cost cap, or an explicit write-off of
+that position (measured: idle fronts decay to the field median in weeks). Details and the
+allocation algorithm: `references/campaign-control.md`. For infrastructure-only requests,
+hand over to the `kaggle` skill and skip the campaign card.
 
 ## Session-start contract
 
-Before implementation, produce or refresh a compact front card:
+Run `front_card.py <slug>`; it fills most of this. Write the rest from the campaign record.
 
 ```yaml
 competition: <slug>
 campaign: <campaign id>
 front_role: technical | judged | data | other
 state: ACTIVE | MONITOR_ONLY | PAUSED | CLOSED
-format: tabular | deep_learning | simulation | code | judged
-metric: <name and direction>
-deadline_utc: <timestamp>
-awards_points: true | false | unknown
-entry_closes_utc: <new_entrant_deadline or none>
-teams_now: <n> and medal thresholds derived from it
-submissions_enabled: true | false | unknown
-daily_limit: <n or unknown>
-remaining_today: <n or unknown>
-best_known: <artifact identity/hash, current/peak/history, timestamps>
-leader_score: <fresh score and timestamp>
-gap_to_target: <signed delta>
-validation: <protocol and evidence of LB correlation>
+format: fixed_test | shared_package | ladder | optimization | judged
+metric: <name and direction, from the evaluation page and the board>
+deadline_utc: <timestamp>; submission_cutoff_utc: <if earlier>
+awards_points: true | false
+entry_closes_utc: <new_entrant_deadline>
+teams_now: <n>; cutoffs: <gold/silver/bronze rank and score; plateau size>
+remaining_today: <n>
+best_known: <artifact id/hash, real score, timestamp; on ladders rating+games+time>
+target: gold | silver | bronze | practice
+gold_edge: <one-sentence hypothesis + its cheapest test, or "none yet">
+gap_to_target: <signed delta to the target line>
+validation: <protocol and its evidence of tracking the real metric>
+compute: <where heavy compute runs, e.g. Kaggle kernels; concurrency cap>
 budgets: <time, GPU, submissions, storage, attention>
-next_decision: <single highest-value question>
+cadence: <for MONITOR_ONLY: next re-adoption/re-measure date, or "written off">
+next_decision: <the single highest-value question>
 ```
 
-Unknown critical fields trigger recon, not guesses. For `MONITOR_ONLY`, stop after
-refreshing standings, deadline risk, and a concise resume trigger.
+Unknown critical fields trigger recon, not guesses. In `MONITOR_ONLY`, stop after the
+refresh and the next trigger.
 
 ## Execution loop
 
-### 1. Reconnaissance
+1. **Recon.** `front_card.py`; fresh submission history; the public frontier (strongest
+   reproducible notebook or agent, newest method classes, plateau shape, gap to each medal
+   line, shake-up risk); then the type reference. Screen a public notebook before running
+   it: empty `dataset_sources`/`kernel_sources` entries, last-run date, author's rank as a
+   filter (measured-lessons 3-4).
+2. **Baseline and validation.** Reproduce the strongest compliant baseline verbatim; lock it
+   as `BEST_KNOWN` once its real score is confirmed. Match folds, grouping, time order,
+   metric code, inference limits, and stochastic evaluation to the real game. On ladders and
+   optimization comps, the first artifact is a fixture or an exact scorer, not a model.
+3. **Candidate portfolio.** Exploit (~60%: robust gains near `BEST_KNOWN`), explore (~30%:
+   new families, data views, method classes), audit (~10%: validation, leakage,
+   reproducibility, runtime, format). One hypothesis per candidate; cheap gates first.
+   Delegate wide reading (dozens of notebooks, discussions, episodes) to sub-agents with
+   exact questions and separate output paths; run one canary before a fan-out; keep
+   `BEST_KNOWN`, the ledger, and every submission decision in the main thread; treat
+   returned claims as claims until the artifact confirms them.
+4. **Selection and ensembling.** Identical folds, seeds, opponents, or rubrics. No promotion
+   from one fold, seed, snapshot, or opponent. Ensemble only validated, diverse predictions;
+   diversity comes from different pretraining or method families, not more of the same.
+   Reject complexity that earns no score, stability, diversity, or lower cost.
+5. **Submission gate.** `check_submission.py` passes; the candidate cleared its predeclared
+   gate; parent, hypothesis, expected information, and rollback artifact recorded; quota
+   still covers stronger queued candidates and final insurance; explicit authority exists;
+   on a ladder, you know which active agent it evicts. Afterwards pull the result fresh,
+   update the ledger and `BEST_KNOWN` only if warranted, and diagnose any CV↔LB divergence.
+   Re-list submissions after a network error before retrying.
+6. **Finalization.** Re-run the pipeline from clean inputs well before the deadline; keep
+   seeds, environments, weights, OOF/test predictions, logs, and credits. Pick finals for
+   robustness and diversity. After close, record the private result and at most a few
+   measured, transferable lessons.
 
-- Verify CLI/API access using the separate `kaggle` infrastructure skill.
-- Pull live submission history fresh; never trust remembered scores.
-- Map the public frontier: strongest reproducible baseline, novel recent methods,
-  top-score gap, medal thresholds, shake-up risk, and likely bottleneck.
-- Read `references/grandmaster-playbook.md`, `references/scorecard.md`, and
-  `references/winning-solutions.md`; then open the competition-type reference.
+## Measured lessons — one line each
 
-### 2. Baseline and validation
+Evidence and scope for each are in `references/measured-lessons.md` (rule numbers below).
 
-- Reproduce the strongest compliant baseline verbatim before modifying it.
-- Lock its artifact as `BEST_KNOWN` after the real score is confirmed.
-- On noisy or recalibrating ladders, preserve current rating, peak rating, sample
-  count, and a timestamped window. Do not promote or demote a champion from one
-  snapshot; require a stable comparison window plus diagnostic arena evidence.
-- Match folds, grouping, time order, metric implementation, preprocessing, seeds,
-  inference constraints, and stochastic evaluation to the real game.
-- Create cheap sanity checks: constant or shuffled baselines, leakage tests,
-  distribution drift, fold diagnostics, adversarial validation, or arena controls.
+- Shared-package fronts: adopt the fresh frontier at the cadence it moves (1); carry one
+  measured delta onto every base you adopt (2).
+- Screen notebooks before running them (3); author rank filters, it does not order (4).
+- Fixed test: submit independent lineages in parallel; a loser costs a slot, never rank (5).
+- Read the numbers inside an artifact, never its name, vote count, or log line (6).
+- Platform limits surface as errors at submit time; read them literally (7).
+- Ensemble diversity comes from a different pretraining regime, not more members (8).
+- Check a gain on labels of the kind the board uses, even a small gold set (9).
+- A flat sweep is a positive result: the cause lives elsewhere (10).
+- A ladder rating peak is a sample-size artefact (11); every ladder upload displaces (12).
+- Check `awards_points` before opening a campaign (13).
+- An unattended position decays to the median, on fixed tests and ladders alike (14).
+- Ladder endgame protocol: fixture → public round-robin → one-constant BT sweeps →
+  robustness → robust pair; it took a collapsed team to bronze in ~40 hours (15).
+- Compare live agents by performance rating, not the displayed rating (16).
+- Another team's plan does not transplant into your executor (17).
 
-### 3. Candidate portfolio
+Platform behaviour that cost time once (dual `/kaggle/input` layouts, accelerator rejections,
+push size limit, silent submit failures, public-vs-private boards, CPU concurrency caps):
+`references/platform-quirks.md`.
 
-Maintain three lanes:
+## References
 
-- **Exploit (about 60%)** — robust improvements near `BEST_KNOWN`.
-- **Explore (about 30%)** — different model families, data views, strategies, or
-  ensemble diversity with plausible high upside.
-- **Audit (about 10%)** — validation correlation, leakage, reproducibility,
-  inference/runtime, and submission-format checks.
+Open only what the current bottleneck needs.
 
-Adjust percentages to evidence and deadline. Generate a batch, but isolate one
-meaningful hypothesis per candidate. Run cheap gates first, then promote survivors
-to full validation or Kaggle kernels. Parallelize only when it reduces elapsed time
-without violating quotas or making attribution impossible.
-
-### 4. Selection and ensembling
-
-- Compare candidates on identical folds, seeds, opponents, or judge rubrics.
-- Require uncertainty-aware gains; tiny single-seed wins do not dethrone the best.
-- For multi-instance evaluation, prefer Pareto-safe candidates. Use
-  `scripts/pareto_select.py` when its score-table contract fits.
-- Ensemble only validated, sufficiently diverse predictions. Use OOF hill climbing,
-  constrained blending, rank averaging when metric-appropriate, and ablations.
-- Reject complexity that does not earn score, stability, diversity, or lower cost.
-
-### 5. Submission decision
-
-Before requesting or using a submission, verify:
-
-- file schema, row count/order, NaNs/infinities, bounds, checksum, and provenance;
-- candidate passed the predeclared validation/arena gate;
-- exact parent, hypothesis, expected information gain, and rollback artifact;
-- quota remaining and stronger queued candidates;
-- authority: explicit approval exists for this external action.
-
-After scoring, pull the result fresh, update the ledger and `BEST_KNOWN` only if
-warranted, diagnose CV↔LB divergence, and choose the next decision. Never rewrite a
-failed hypothesis as a success.
-
-### 6. Finalization
-
-- Re-run the complete pipeline from clean inputs.
-- Preserve seeds, environments, datasets, model weights, OOF/test predictions,
-  submission files, logs, and licenses/credits.
-- Prepare robust and diverse final submissions within the rules; do not wait until
-  the final minutes for the first reproducibility test.
-- After close, compare public/private results and persist transferable measured
-  lessons. Competition-specific state stays in the workspace campaign record.
-
-## Route by competition type
-
-Open only the references needed for the current bottleneck:
-
-| Type or task | Read |
+| Need | Read |
 |---|---|
-| Choosing which competition to enter at all | `references/front-selection.md` |
-| Portfolio focus, quotas, multiple fronts | `references/campaign-control.md` |
-| Cross-domain winning process | `references/grandmaster-playbook.md` |
-| Named winning techniques for your competition type | `references/gm-methods.md` |
-| Principles that hold across types — and where they INVERT | `references/doctrine-and-antipatterns.md` |
-| How the named grandmasters operate (person-level craft) | `references/gm-profiles.md` |
-| Account-specific measured history | `references/scorecard.md` |
-| Tabular classification/regression | `references/tabular.md` |
+| Which competition to enter | `references/front-selection.md` |
+| Several fronts, focus, quotas, demotion cadence | `references/campaign-control.md` |
+| Account history by type, final private ranks | `references/scorecard.md` |
+| Measured rules with evidence | `references/measured-lessons.md` |
+| Kaggle API, kernel, board, and ladder quirks | `references/platform-quirks.md` |
+| Tabular | `references/tabular.md` |
 | Images, text, audio, signals | `references/deep-learning.md` |
 | Agents, games, ladders, noisy ratings | `references/simulation.md` |
+| Deterministic optimization | `references/optimization.md` |
 | Code competitions and judged hackathons | `references/code-and-hackathon.md` |
+| How winners think (long; skim the section you need) | `references/grandmaster-playbook.md` |
+| Winning structures to graft | `references/winning-solutions.md` |
+| Named methods, doctrine, anti-patterns, GM profiles | search with `scripts/gm_search.py`; open only the returned file:line |
+| Tools and communities; public resources and licences | `references/arsenal.md`, `references/resources.md` |
+| Fundamentals checklists | `references/learning-craft.md` |
 | Unattended bounded loops | `references/autonomous.md` |
-| Measured skill self-improvement | `references/self-improvement.md` and `references/learned-playbook.md` |
-| ML craft checklists | `references/learning-craft.md` |
-| Public resources, attribution, licenses | `references/resources.md` |
-| Reusable winning solution structures | `references/winning-solutions.md` |
-| Tools and community arsenal | `references/arsenal.md` |
+| Evidence-gated self-improvement | `references/self-improvement.md` |
 
 ## Anti-pattern alarms
 
-Stop and correct course when any appears:
+Stop and correct course when you notice:
 
-- coding before recon or rebuilding below an available public frontier;
-- optimizing a local metric that has not correlated with the real metric;
-- promoting a candidate from one fold, seed, opponent, snapshot, or remembered score;
+- code before recon, or building below an available public frontier;
+- tuning against a local metric that has not tracked the real one;
+- promoting from one fold, seed, opponent, snapshot, or remembered score;
 - replacing `BEST_KNOWN` with an unconfirmed candidate;
 - spending submissions to compensate for missing validation;
-- over-engineering after a simple solution peaks instead of seeking a new method
-  class or complementary signal;
-- starting a new competition while the declared `ACTIVE` campaign owns the budget;
-- claiming rank, score, completion, or reproducibility without fresh evidence;
-- allowing an upstream failed recon to leave downstream agents guessing facts;
-- grinding your own increments while the public frontier moves faster than your
-  gains — on a shared-package front, refresh the frontier at the same cadence as
-  your experiments, not after them;
-- testing screened candidates sequentially best-first when the daily limit allows
-  submitting independent lineages in parallel;
-- believing a title, a vote count, or a log line over the number recorded in the
-  artifact itself.
+- adding layers after a simple solution peaked instead of changing method class;
+- uploading to a ladder without naming the agent it evicts;
+- demoting a front without a cadence or an explicit write-off;
+- starting a new front while the `ACTIVE` campaign owns the budget;
+- reporting a rank, score, or completion without a fresh pull — or the public rank as final;
+- testing screened candidates one by one, best-first, when the limit allows parallel lineages
+  on a fixed-test board;
+- believing a title, vote count, or log line over the number recorded in the artifact.
 
 ## Learning and self-improvement
 
-Persist an insight only when it has measured evidence and likely transfers:
+Persist an insight only when it has measured evidence and likely transfers, as
+`date — competition type — claim — evidence — scope/limits`. Human-curated rules go to
+`references/measured-lessons.md`; competition-specific recipes and scores stay in that
+campaign's workspace.
 
-`date — competition type — claim — evidence — scope/limits`
-
-For measured self-improvement, read `references/self-improvement.md` for the
-evidence-gated orchestration contract and `references/learned-playbook.md` for
-the generated, currently promoted guidance. Record competition-specific recipes
-and scores in that campaign's workspace. Automatic promotion may update only
-`references/learned-playbook.md`; it must never change `SKILL.md`, frontmatter,
-safety, policy, authority, evidence, or `BEST_KNOWN` safeguards. All external
-actions remain approval-only.
+For the engine, read `references/self-improvement.md` (the evidence-gated orchestration
+contract). Automatic promotion may update only `references/learned-playbook.md`, which the
+engine regenerates wholesale from its promotion ledger; it must never change `SKILL.md`,
+frontmatter, safety, policy, authority, evidence, `measured-lessons.md`, or `BEST_KNOWN`
+safeguards. All external actions remain approval-only.
 
 ## Definition of done
 
-A cycle is done only when the front card is current, artifacts are reproducible,
-the experiment ledger contains the result, external scores are freshly verified,
-budgets and campaign states are respected, and the next highest-value decision is
-explicit. “Kernel launched,” “notebook written,” and “looks promising” are progress
-signals—not completed competitive improvement.
+A cycle is done when the front card is fresh, artifacts are reproducible, the ledger holds
+the result, external scores were pulled fresh, budgets and states were respected, and the
+next highest-value decision is explicit. "Kernel launched", "notebook written", and "looks
+promising" are progress signals, not a completed improvement.

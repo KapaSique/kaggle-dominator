@@ -1,89 +1,98 @@
 # Kaggle Dominator
 
-An evidence-driven strategy and execution skill for legitimate Kaggle competition
-work across tabular, computer vision, NLP/audio, simulation and agent ladders,
-code competitions, and judge-scored hackathons.
+A strategy and execution skill for medal-eligible Kaggle competitions: choosing where gold
+is reachable, reading the live board correctly, and spending submissions, compute and
+attention where they still move the final rank.
 
-It is the competitive brain: live reconnaissance, validation design,
-`BEST_KNOWN` protection, experiment portfolios, ensembling, campaign focus, and
-submission decisions. Pair it with a separate `kaggle` infrastructure skill for
-authentication, downloads, kernels, and API plumbing.
+It covers fixed-test ML leaderboards, shared-public-package fronts, agent/simulation ladders,
+deterministic optimization (Santa-style), code competitions and judge-scored hackathons. It is
+the competitive brain; pair it with a separate `kaggle` infrastructure skill for plumbing.
 
-## What v3 adds
+## What v4 changed
 
-- Universal routing across all major Kaggle formats.
-- Portfolio states (`ACTIVE`, `MONITOR_ONLY`, `PAUSED`, `CLOSED`) and explicit
-  budgets for attention, compute, submissions, storage, and deadline slack.
-- A candidate queue with exploit/explore/audit lanes and stop/continue gates.
-- Fresh-score, metric-direction, submission-availability, and provenance checks.
-- Clear authority boundaries for submissions and public actions.
-- Compliance, attribution, reproducibility, and anti-leakage safeguards.
-- Learning checklists, public-resource guidance, an account scorecard, measured
-  cross-domain lessons, and bounded autonomous loops.
-- Contract tests and Codex discovery metadata.
+- **Lean core.** `SKILL.md` is ~300 lines of what a capable model gets wrong without it:
+  format economics (where habits invert), ladder mechanics, platform quirks, the account's
+  measured lessons, and gold gating. Generic ML craft was cut — the model already knows it.
+- **Tools instead of recalled numbers.** Live scans, front cards with medal cutoffs and
+  plateaus, a submission checker and a corpus search replace hand-written API snippets.
+- **The corpus is searched, not loaded.** `gm-methods.md` (462 mined methods),
+  doctrine, GM profiles and measured lessons are reached through `scripts/gm_search.py`.
+- **Gold gate.** Every campaign states `target:` and a falsifiable `gold_edge:` hypothesis
+  with its cheapest test before gold-level budget is spent.
+- **Curated lessons are protected.** Measured rules live in `measured-lessons.md`; the
+  evolution engine only regenerates `learned-playbook.md`, so it can no longer overwrite them.
+- **Honest scoreboard.** Final results are private ranks from the API, not the public board.
 
-## Core loop
+## Tools
 
-```text
-live recon
-  → front card and resource budget
-  → reproduce strongest compliant baseline
-  → trustworthy validation / arena
-  → candidate batch with cheap gates
-  → full measurement and diversity analysis
-  → submission decision with authority + quota checks
-  → fresh score, ledger update, next decision
+Run with `scripts/kpy`, which picks the Python that has the up-to-date `kaggle` package.
+
+```bash
+bash scripts/kpy scripts/scan_fronts.py            # open medal-awarding competitions + cutoffs
+bash scripts/kpy scripts/front_card.py <slug>      # live card: limits, rank, gaps, plateaus
+python3 scripts/check_submission.py sample.csv cand.csv --baseline best.csv
+python3 scripts/gm_search.py "pseudo label" --domain tabular
 ```
 
-A candidate never replaces `BEST_KNOWN` until the correct real metric confirms it.
-If validation disagrees with the leaderboard or ladder, repair validation before
-continuing to tune.
+## Battle-tested — final results (private rank, pulled 2026-12-02)
 
-## References
+| Competition | Format | Medal-eligible | Final rank |
+|---|---|---|---|
+| Kaggriculture | Simulation ladder | yes | **895 / 10148 — bronze** |
+| Playground S6E6 | Tabular | no | 157 / 2816 (5.6%) |
+| Playground S6E7 | Tabular | no | 205 / 3355 (6.1%) |
+| Playground S6E5 | Tabular | no | 250 / 3022 (8.3%) |
+| Neural Debris Removal | CV unlearning | no | 90 / 567 |
+| NeuroGolf 2026 | Code competition | yes | 945 / 2963 |
+| Pokémon TCG AI Battle | Simulation ladder | yes | 2148 / 6807 |
+| AI Agent Security | Red-team code | yes | 1595 / 4186 |
+| RSNA Knee | Shared public weights | yes | 3432 / 6299 |
+| Orbit Wars | Simulation ladder | yes | 2748 / 4729 |
 
-| Need | Reference |
+The one medal came from the front where attention stayed concentrated through the endgame
+with a measured protocol; the medal-eligible fronts that were left unattended decayed to the
+field median. Both lessons are now rules (measured-lessons 14–15) and the campaign controls
+make a demotion state its price. Details: [`references/scorecard.md`](references/scorecard.md).
+
+## Layout
+
+| Path | What it holds |
 |---|---|
-| Multiple fronts and resource focus | [`campaign-control.md`](references/campaign-control.md) |
-| Cross-domain competitive process | [`grandmaster-playbook.md`](references/grandmaster-playbook.md) |
-| Measured account history | [`scorecard.md`](references/scorecard.md) |
-| Tabular | [`tabular.md`](references/tabular.md) |
-| CV, NLP, audio, signals | [`deep-learning.md`](references/deep-learning.md) |
-| Simulation and agents | [`simulation.md`](references/simulation.md) |
-| Code competitions and hackathons | [`code-and-hackathon.md`](references/code-and-hackathon.md) |
-| Autonomous bounded loops | [`autonomous.md`](references/autonomous.md) |
-| Self-curation | [`self-improvement.md`](references/self-improvement.md) |
-| ML craft | [`learning-craft.md`](references/learning-craft.md) |
-| Learning sources and attribution | [`resources.md`](references/resources.md) |
-| Winning solution patterns | [`winning-solutions.md`](references/winning-solutions.md) |
-| Tools and communities | [`arsenal.md`](references/arsenal.md) |
+| `SKILL.md` | The core: rules, format economics, gold play, contract, loop, lesson index |
+| `references/measured-lessons.md` | 17 rules measured on this account, with evidence |
+| `references/platform-quirks.md` | API, leaderboard, kernel and ladder behaviour learned the hard way |
+| `references/optimization.md` | Deterministic-score competitions: what inverts, the workflow |
+| `references/front-selection.md`, `campaign-control.md` | Choosing fronts, budgets, states |
+| `references/simulation.md`, `tabular.md`, `deep-learning.md`, `code-and-hackathon.md` | Format playbooks |
+| `references/gm-methods.md`, `doctrine-and-antipatterns.md`, `gm-profiles.md` | Corpus — search only |
+| `references/learned-playbook.md` | Generated by `scripts/evolution.py`; do not edit |
+| `scripts/` | Tools above, plus the evolution engine and monitors |
 
 ## Install
 
-Codex project-local installation:
+Claude Code (user-wide), keeping one checkout for every agent runtime:
 
 ```bash
-git clone https://github.com/KapaSique/kaggle-dominator.git \
-  .agents/skills/kaggle-dominator
+git clone https://github.com/KapaSique/kaggle-dominator.git ~/.agents/skills/kaggle-dominator
 ```
-
-Codex user installation:
 
 ```bash
-git clone https://github.com/KapaSique/kaggle-dominator.git \
-  ~/.agents/skills/kaggle-dominator
+ln -s ../../.agents/skills/kaggle-dominator ~/.claude/skills/kaggle-dominator
 ```
 
-Invoke it explicitly as `$kaggle-dominator`, or let it trigger on competitive
-Kaggle strategy requests. It deliberately does not trigger for badge collection,
-account configuration, or CLI installation alone.
+Kaggle CLI ≥ 2.2.5 is expected (`competition_get_submission_limits` arrived after 2.2.0):
+
+```bash
+uv tool install kaggle==2.2.5 --with six --force
+```
+
+Invoke it as `/kaggle-dominator`, or let it trigger on competitive Kaggle strategy requests.
+It does not trigger for badge collection, account setup or CLI installation alone.
 
 ## Verify
 
 ```bash
-python3 -m unittest -v tests/test_skill_contract.py
-python3 /path/to/skill-creator/scripts/quick_validate.py .
-bash -n scripts/*.sh
-python3 -m py_compile scripts/*.py tests/*.py
+python3 -m unittest discover -s tests
 ```
 
 ## License
